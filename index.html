@@ -1,4 +1,4 @@
-import React, { useState, useCallback } from 'react';
+import React, { useState } from 'react';
 import { 
   BookOpen, 
   Sparkles, 
@@ -11,8 +11,8 @@ import {
   GraduationCap
 } from 'lucide-react';
 
-// API 키는 실행 환경에서 제공됩니다.
-const apiKey = "";
+// API 키는 하드코딩하기보다 환경변수(process.env.REACT_APP_GEMINI_KEY)를 사용하는 것이 안전합니다.
+const apiKey = process.env.REACT_APP_GEMINI_KEY || "";
 
 export default function App() {
   const [standard, setStandard] = useState('');
@@ -40,6 +40,11 @@ export default function App() {
   };
 
   const generateQuiz = async () => {
+    if (!apiKey) {
+      setError('API 키가 설정되지 않았습니다. 코드를 확인해주세요.');
+      return;
+    }
+
     if (!standard.trim()) {
       setError('성취기준을 입력해주세요.');
       return;
@@ -51,7 +56,7 @@ export default function App() {
     setShowAnswers(false);
 
     try {
-      const url = `https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash-preview-09-2025:generateContent?key=${apiKey}`;
+      const url = `https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash:generateContent?key=${apiKey}`;
       
       const systemInstruction = `
 당신은 대한민국 최고의 교육 전문가이자 교사입니다. 
@@ -211,7 +216,7 @@ export default function App() {
 
         {/* 결과 섹션 */}
         {quizData && (
-          <section className="space-y-6 animate-in fade-in slide-in-from-bottom-4 duration-500">
+          <section className="space-y-6">
             <div className="flex justify-between items-center bg-white p-4 rounded-xl shadow-sm border border-slate-100">
               <h2 className="text-lg font-bold text-slate-800">생성된 평가 문항</h2>
               <button
